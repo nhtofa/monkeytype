@@ -12,6 +12,7 @@ import { compatibilityCheckMiddleware } from "./middlewares/compatibilityCheck";
 import { COMPATIBILITY_CHECK_HEADER } from "@monkeytype/contracts";
 import { createETagGenerator } from "./utils/etag";
 import { v4RequestBody } from "./middlewares/utility";
+import { limitRequestComplexity } from "./middlewares/request-complexity";
 
 const etagFn = createETagGenerator({ weak: true });
 
@@ -31,6 +32,7 @@ function buildApp(): express.Application {
   app.use(badAuthRateLimiterHandler);
   app.use(rootRateLimiter);
   app.use(v4RequestBody);
+  app.use(limitRequestComplexity);
 
   app.set("etag", etagFn);
 

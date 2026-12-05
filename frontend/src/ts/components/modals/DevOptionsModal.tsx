@@ -1,15 +1,13 @@
 import { UserNameSchema } from "@monkeytype/schemas/users";
 import { createSignal, For, JSXElement } from "solid-js";
-import { envConfig } from "virtual:env-config";
 import { z } from "zod";
 
 import Ape from "../../ape";
-import { signIn } from "../../auth";
+import { navigate } from "../../controllers/route-controller";
 import { refetchInboxCollection } from "../../collections/inbox";
 import { addXp } from "../../db";
 import { toggleCaretDebug } from "../../elements/caret";
 import { getInputElement } from "../../input/input-element";
-import { hideLoaderBar, showLoaderBar } from "../../states/loader-bar";
 import { hideModal, showModal } from "../../states/modals";
 import {
   showErrorNotification,
@@ -82,35 +80,10 @@ export function DevOptionsModal(): JSXElement {
     },
     {
       icon: "fa-sign-in-alt",
-      label: () => "Quick Login",
+      label: () => "Sign in",
       onClick: () => {
-        if (
-          envConfig.quickLoginEmail === undefined ||
-          envConfig.quickLoginPassword === undefined
-        ) {
-          showErrorNotification(
-            "Quick login credentials not set. Add QUICK_LOGIN_EMAIL and QUICK_LOGIN_PASSWORD to your frontend .env file.",
-          );
-          return;
-        }
-        showLoaderBar();
-        void signIn(
-          envConfig.quickLoginEmail,
-          envConfig.quickLoginPassword,
-          true,
-        )
-          .then((result) => {
-            if (!result.success) {
-              showErrorNotification(result.message);
-            }
-          })
-          .catch((error: unknown) => {
-            showErrorNotification("Quick login failed", { error });
-          })
-          .finally(() => {
-            hideLoaderBar();
-          });
         hideModal("DevOptions");
+        void navigate("/login");
       },
     },
     {

@@ -19,7 +19,37 @@ allowBuilds:
   ssh2: true
 
 overrides:
-  "postcss": "8.5.8"
+  "postcss": "8.5.34"
+  "qs@>=6.0.0 <6.17.1": "6.17.1"
+  "path-to-regexp@>=0.1.0 <0.1.13": "0.1.13"
+  "body-parser@>=1.0.0 <1.20.9": "1.20.9"
+  "fast-uri@>=3.0.0 <3.1.9": "3.1.9"
+  "@grpc/grpc-js@>=1.0.0 <1.14.7": "1.14.7"
+  "seroval@>=1.0.0 <1.8.5": "1.8.5"
+  "tinypool@>=2.0.0 <2.2.0": "2.2.0"
+  "serialize-javascript@>=7.0.0 <7.1.4": "7.1.4"
+  # This types-only package uses the public FastifyInstance type.
+  "@types/swagger-stats>fastify": "5.12.8"
+  "swagger-stats>send": "0.19.2"
+  "node-gyp>tar": "8.1.2"
+  "firebase-tools>tar": "8.1.2"
+  "socks@>=2 <2.8.11": "2.8.11"
+  "uuid@>=9 <11.1.1": "11.1.1"
+  "@anatine/zod-openapi>ts-deepmerge": "8.0.0"
+  "@google-cloud/pubsub>@opentelemetry/core": "2.12.0"
+  "bullmq@1.91.1>glob": "14.0.7"
+  "module-lookup-amd@9.0.2>glob": "14.0.7"
+  "glob@>=10 <14": "14.0.7"
+  "minimatch@>=9 <11": "11.0.10"
+
+# Keep Zod 3 contracts working while rejecting oversized collections before
+# item validation. The OpenAPI adapter patch uses ts-deepmerge v8's named export.
+patchedDependencies:
+  "bullmq@1.91.1": patches/bullmq@1.91.1.patch
+  "module-lookup-amd@9.0.2": patches/module-lookup-amd@9.0.2.patch
+  "zod@3.23.8": patches/zod@3.23.8.patch
+  "@anatine/zod-openapi@1.14.2": patches/@anatine__zod-openapi@1.14.2.patch
+
 engineStrict: true
 saveExact: true
 savePrefix: ""

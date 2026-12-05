@@ -1,0 +1,48 @@
+http:
+  routers:
+    frontend:
+      entryPoints: [web]
+      rule: "PathPrefix(`/`)"
+      service: frontend
+      priority: 25
+    backend:
+      entryPoints: [web]
+      rule: "PathPrefix(`/api`)"
+      service: backend
+      priority: 100
+      middlewares: [backend-prefix, backend-headers]
+{{ with env "DOMAIN" }}
+    frontend-https:
+      entryPoints: [websecure]
+      rule: {{ printf "Host(%q)" . | quote }}
+      service: frontend
+      priority: 25
+      tls:
+        certResolver: letsencrypt
+    backend-https:
+      entryPoints: [websecure]
+      rule: {{ printf "Host(%q) && PathPrefix(`/api`)" . | quote }}
+      service: backend
+      priority: 100
+      middlewares: [backend-prefix, backend-headers]
+      tls:
+        certResolver: letsencrypt
+{{ end }}
+  middlewares:
+    backend-prefix:
+      stripPrefix:
+        prefixes: [/api]
+    backend-headers:
+      headers:
+        customRequestHeaders:
+          CF-Connecting-IP: ""
+          CF-IPCountry: ""
+  services:
+    frontend:
+      loadBalancer:
+        servers:
+          - url: "http://monkeytype-frontend:80"
+    backend:
+      loadBalancer:
+        servers:
+          - url: "http://monkeytype-backend:5005"

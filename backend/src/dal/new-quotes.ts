@@ -53,7 +53,7 @@ export const getNewQuoteCollection = (): Collection<DBNewQuote> =>
 export async function add(
   text: string,
   source: string,
-  language: string,
+  language: Language,
   uid: string,
 ): Promise<AddQuoteReturn | undefined> {
   if (git === undefined) throw new MonkeyError(500, "Git not available.");

@@ -1,0 +1,72 @@
+diff --git a/lib/index.mjs b/lib/index.mjs
+index 56bfb8f..8c24b8a 100644
+--- a/lib/index.mjs
++++ b/lib/index.mjs
+@@ -2216,6 +2216,10 @@ class ZodArray extends ZodType {
+                 status.dirty();
+             }
+         }
++        if ((def.exactLength !== null && ctx.data.length > def.exactLength.value) ||
++            (def.maxLength !== null && ctx.data.length > def.maxLength.value)) {
++            return INVALID;
++        }
+         if (ctx.common.async) {
+             return Promise.all([...ctx.data].map((item, i) => {
+                 return def.type._parseAsync(new ParseInputLazyPath(ctx, item, ctx.path, i));
+@@ -3235,7 +3239,7 @@ class ZodSet extends ZodType {
+                     exact: false,
+                     message: def.maxSize.message,
+                 });
+-                status.dirty();
++                return INVALID;
+             }
+         }
+         const valueType = this._def.valueType;
+diff --git a/lib/index.umd.js b/lib/index.umd.js
+index 5b15271..3ea0f62 100644
+--- a/lib/index.umd.js
++++ b/lib/index.umd.js
+@@ -2222,6 +2222,10 @@
+                     status.dirty();
+                 }
+             }
++            if ((def.exactLength !== null && ctx.data.length > def.exactLength.value) ||
++                (def.maxLength !== null && ctx.data.length > def.maxLength.value)) {
++                return INVALID;
++            }
+             if (ctx.common.async) {
+                 return Promise.all([...ctx.data].map((item, i) => {
+                     return def.type._parseAsync(new ParseInputLazyPath(ctx, item, ctx.path, i));
+@@ -3241,7 +3245,7 @@
+                         exact: false,
+                         message: def.maxSize.message,
+                     });
+-                    status.dirty();
++                    return INVALID;
+                 }
+             }
+             const valueType = this._def.valueType;
+diff --git a/lib/types.js b/lib/types.js
+index 0eb943a..3231a0f 100644
+--- a/lib/types.js
++++ b/lib/types.js
+@@ -1700,6 +1700,10 @@ class ZodArray extends ZodType {
+                 status.dirty();
+             }
+         }
++        if ((def.exactLength !== null && ctx.data.length > def.exactLength.value) ||
++            (def.maxLength !== null && ctx.data.length > def.maxLength.value)) {
++            return parseUtil_1.INVALID;
++        }
+         if (ctx.common.async) {
+             return Promise.all([...ctx.data].map((item, i) => {
+                 return def.type._parseAsync(new ParseInputLazyPath(ctx, item, ctx.path, i));
+@@ -2728,7 +2732,7 @@ class ZodSet extends ZodType {
+                     exact: false,
+                     message: def.maxSize.message,
+                 });
+-                status.dirty();
++                return parseUtil_1.INVALID;
+             }
+         }
+         const valueType = this._def.valueType;

@@ -1,0 +1,8 @@
+diff --git a/index.js b/index.js
+--- a/index.js
++++ b/index.js
+@@ -118,2 +118,3 @@
+   try {
+-    const results = glob.sync(pattern);
++    const results = glob.globSync(pattern, { windowsPathsNoEscape: process.platform === 'win32' });
++    results.sort((a, b) => a.localeCompare(b, 'en'));

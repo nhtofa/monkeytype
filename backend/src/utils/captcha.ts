@@ -14,7 +14,7 @@ export async function verify(captcha: string): Promise<boolean> {
     return true;
   }
 
-  if (recaptchaSecret === null) {
+  if (recaptchaSecret === null || recaptchaSecret === "") {
     throw new Error("RECAPTCHA_SECRET is not defined");
   }
 
@@ -23,7 +23,7 @@ export async function verify(captcha: string): Promise<boolean> {
     {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: `secret=${recaptchaSecret}&response=${captcha}`,
+      body: new URLSearchParams({ secret: recaptchaSecret, response: captcha }),
     },
   );
 

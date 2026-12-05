@@ -17,8 +17,6 @@ function stubVirtualEnvConfig(): Plugin {
           backendUrl: "http://localhost:5005",
           clientVersion: "storybook",
           recaptchaSiteKey: "",
-          quickLoginEmail: undefined,
-          quickLoginPassword: undefined,
         })};`;
       }
     },

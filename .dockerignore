@@ -21,3 +21,10 @@ frontend/.env
 backend/src/credentials/*.json
 backend/.env
 backend/dist
+
+.git
+**/.env
+**/.env.*
+**/node_modules
+**/serviceAccountKey*.json
+docker/letsencrypt/

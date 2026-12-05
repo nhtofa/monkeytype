@@ -19,9 +19,11 @@ import { createIndicies as leaderboardDbSetup } from "./dal/leaderboards";
 import { createIndicies as blocklistDbSetup } from "./dal/blocklist";
 import { createIndicies as connectionsDbSetup } from "./dal/connections";
 import { getErrorMessage } from "./utils/error";
+import { checkDeploymentCredentials } from "./init/deployment-credentials";
 
 async function bootServer(port: number): Promise<Server> {
   try {
+    checkDeploymentCredentials(process.env);
     Logger.info(`Starting server version ${version}`);
     Logger.info(`Starting server in ${process.env["MODE"]} mode`);
     Logger.info(`Connecting to database ${process.env["DB_NAME"]}...`);

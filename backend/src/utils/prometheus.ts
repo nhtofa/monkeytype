@@ -2,6 +2,7 @@ import "dotenv/config";
 import { Counter, Histogram, Gauge } from "prom-client";
 import { CompletedEvent } from "@monkeytype/schemas/results";
 import { Request } from "express";
+import { clientVersionLabel } from "./metric-labels";
 
 const auth = new Counter({
   name: "api_request_auth_total",
@@ -167,7 +168,7 @@ const clientVersionsCounter = new Counter({
 });
 
 export function recordClientVersion(version: string): void {
-  clientVersionsCounter.inc({ version });
+  clientVersionsCounter.inc({ version: clientVersionLabel(version) });
 }
 
 const serverVersionCounter = new Counter({
@@ -187,7 +188,7 @@ const clientErrorByVersion = new Counter({
 });
 
 export function recordClientErrorByVersion(version: string): void {
-  clientErrorByVersion.inc({ version });
+  clientErrorByVersion.inc({ version: clientVersionLabel(version) });
 }
 
 const serverErrorByVersion = new Counter({
@@ -226,7 +227,12 @@ export function recordAuthTime(
 
   const pathNoGet = normalizedPath.replace(/\?.*/, "");
 
-  authTime.observe({ type, status, path: pathNoGet }, time);
+  const scheme = ["Bearer", "ApeKey", "None", "GithubWebhook", "Uid"].includes(
+    type,
+  )
+    ? type
+    : "other";
+  authTime.observe({ type: scheme, status, path: pathNoGet }, time);
 }
 
 const requestCountry = new Counter({
@@ -247,7 +253,10 @@ export function recordRequestCountry(country: string, req: Request): void {
 
   const pathNoGet = normalizedPath.replace(/\?.*/, "");
 
-  requestCountry.inc({ path: pathNoGet, country });
+  requestCountry.inc({
+    path: pathNoGet,
+    country: /^[A-Z]{2}$/.test(country) ? country : "unknown",
+  });
 }
 
 const tokenCacheAccess = new Counter({

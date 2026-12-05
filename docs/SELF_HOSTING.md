@@ -31,11 +31,9 @@
 
 ## Quickstart
 
-- create a new directory (e.g. `monkeytype`) and navigate into it.
-- download the [docker-compose.yml](https://github.com/monkeytypegame/monkeytype/tree/master/docker/docker-compose.yml) file.
-- create an `.env` file, you can copy the content from the [example.env](https://github.com/monkeytypegame/monkeytype/tree/master/docker/example.env).
-- download the [backend-configuration.json](https://github.com/monkeytypegame/monkeytype/tree/master/docker/backend-configuration.json)
-- run `docker compose up -d`
+- Download or clone the full repository revision you intend to run. From its root, change into the `docker` directory.
+- For a fresh installation, copy [example.env](../docker/example.env) to `.env` and configure it for your site.
+- Run `docker compose up -d --build`. Compose builds both application images from this checkout.
 - after the command exits successfully you can access [http://localhost](http://localhost)
 
 ### Hosting over the network (HTTPS)
@@ -75,6 +73,10 @@ docker compose up -d --force-recreate
 
 
 ## Security
+
+The included proxy reads the routes file and has no access to the Docker daemon. Keep the backend, Redis and MongoDB ports private. Before updating a persistent deployment, back up both data volumes and verify that the backups can be restored. Fresh installations use MongoDB 8.0. **Before starting this revision with an existing 5.0 database volume**, set `MONGODB_IMAGE=mongo:5.0.33` in `.env`. Upgrade through 6.0 and 7.0 in order, applying MongoDB’s feature compatibility version steps at each transition before starting 8.0. Follow the [MongoDB upgrade procedures](https://www.mongodb.com/docs/manual/release-notes/).
+
+Older examples contained reusable mail and token-signing values. If a previous installation used an example value, replace it at its issuer, invalidate affected sessions, and review access records.
 
 Do not expose the Monkeytype backend directly to the internet. Instead, place it behind a reverse proxy and configure the backend to only accept connections from the reverse proxy.
 
@@ -186,12 +188,7 @@ Stop the running docker containers using `docker compose down` before making any
   RECAPTCHA_SECRET="your secret key"
   ```
 
-If you host privately you can use these defaults:
-
-```
-RECAPTCHA_SITE_KEY=6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI
-RECAPTCHA_SECRET=6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe
-```
+Use keys issued for your own domain. The public reCAPTCHA test credentials provide no protection.
 
 ### Setup email (optional)
 
@@ -241,7 +238,7 @@ To enable daily leaderboards update the `backend-configuration.json` file and ad
 
 ### env file
 
-All settings are described in the [example.env](https://github.com/monkeytypegame/monkeytype/tree/master/docker/example.env) file.
+All settings are described in the [example.env](../docker/example.env) file.
 
 ### serviceAccountKey.json
 

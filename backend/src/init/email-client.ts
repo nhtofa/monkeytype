@@ -153,7 +153,7 @@ async function getTemplate(name: string): Promise<string> {
     "utf-8",
   );
 
-  const html = mjml2html(template).html;
+  const { html } = await mjml2html(template);
 
   cachedTemplates[name] = html;
   return html;

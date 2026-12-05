@@ -6,6 +6,7 @@ ENV BACKEND_URL=###MONKEYTYPE_BACKENDURL### RECAPTCHA_SITE_KEY=###RECAPTCHA_SITE
 
 #COPY
 COPY ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "turbo.json", "./"]
+COPY patches patches
 COPY packages packages
 COPY frontend frontend
 

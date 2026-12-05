@@ -30,8 +30,6 @@ export function envConfig(options: {
           ),
           clientVersion: options.clientVersion,
           recaptchaSiteKey: "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI",
-          quickLoginEmail: options.env["QUICK_LOGIN_EMAIL"],
-          quickLoginPassword: options.env["QUICK_LOGIN_PASSWORD"],
         };
 
         const prodConfig: EnvConfig = {
@@ -41,8 +39,6 @@ export function envConfig(options: {
             "https://api.monkeytype.com",
           ),
           recaptchaSiteKey: options.env["RECAPTCHA_SITE_KEY"] ?? "",
-          quickLoginEmail: undefined,
-          quickLoginPassword: undefined,
           clientVersion: options.clientVersion,
         };
 

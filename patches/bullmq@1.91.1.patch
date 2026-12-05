@@ -1,0 +1,60 @@
+diff --git a/dist/cjs/commands/script-loader.js b/dist/cjs/commands/script-loader.js
+--- a/dist/cjs/commands/script-loader.js
++++ b/dist/cjs/commands/script-loader.js
+@@ -8,7 +8,11 @@
+ const util_1 = require("util");
+ const readFile = (0, util_1.promisify)(fs.readFile);
+ const readdir = (0, util_1.promisify)(fs.readdir);
+-const GlobOptions = { dot: true, silent: false };
++const GlobOptions = {
++    dot: true,
++    magicalBraces: true,
++    windowsPathsNoEscape: process.platform === 'win32',
++};
+ const IncludeRegex = /^[-]{2,3}[ \t]*@include[ \t]+(["'])(.+?)\1[; \t\n]*$/m;
+ const EmptyLineRegex = /^\s*[\r\n]/gm;
+ class ScriptLoaderError extends Error {
+@@ -345,11 +349,8 @@
+     return { name, numberOfKeys };
+ }
+ async function getFilenamesByPattern(pattern) {
+-    return new Promise((resolve, reject) => {
+-        (0, glob_1.glob)(pattern, GlobOptions, (err, files) => {
+-            return err ? reject(err) : resolve(files);
+-        });
+-    });
++    const files = await (0, glob_1.glob)(pattern, GlobOptions);
++    return files.sort((a, b) => a.localeCompare(b, 'en'));
+ }
+ // Determine the project root
+ // https://stackoverflow.com/a/18721515
+diff --git a/dist/esm/commands/script-loader.js b/dist/esm/commands/script-loader.js
+--- a/dist/esm/commands/script-loader.js
++++ b/dist/esm/commands/script-loader.js
+@@ -5,7 +5,11 @@
+ import { promisify } from 'util';
+ const readFile = promisify(fs.readFile);
+ const readdir = promisify(fs.readdir);
+-const GlobOptions = { dot: true, silent: false };
++const GlobOptions = {
++    dot: true,
++    magicalBraces: true,
++    windowsPathsNoEscape: process.platform === 'win32',
++};
+ const IncludeRegex = /^[-]{2,3}[ \t]*@include[ \t]+(["'])(.+?)\1[; \t\n]*$/m;
+ const EmptyLineRegex = /^\s*[\r\n]/gm;
+ export class ScriptLoaderError extends Error {
+@@ -340,11 +344,8 @@
+     return { name, numberOfKeys };
+ }
+ async function getFilenamesByPattern(pattern) {
+-    return new Promise((resolve, reject) => {
+-        glob(pattern, GlobOptions, (err, files) => {
+-            return err ? reject(err) : resolve(files);
+-        });
+-    });
++    const files = await glob(pattern, GlobOptions);
++    return files.sort((a, b) => a.localeCompare(b, 'en'));
+ }
+ // Determine the project root
+ // https://stackoverflow.com/a/18721515

@@ -15,11 +15,13 @@ services:
       #- "8080:8080"
     networks:
       - public
+    environment:
+      DOMAIN: ${DOMAIN:-}
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      - ./traefik-routes.yml:/etc/traefik/routes.yml:ro
       - ./letsencrypt:/letsencrypt
     command:
-      - "--providers.docker=true"
+      - "--providers.file.filename=/etc/traefik/routes.yml"
       - "--entrypoints.web.address=:80"
       - "--entrypoints.websecure.address=:443"
 
@@ -36,26 +38,15 @@ services:
 
   monkeytype-frontend:
     container_name: monkeytype-frontend
-    image: monkeytype/monkeytype-frontend:latest
+    build:
+      context: ..
+      dockerfile: docker/frontend/Dockerfile
     #uncomment if you want to expose the frontend server directly (not recommended)
     #ports:
     #  - "${FRONTEND_PORT:-8080}:80"
     restart: on-failure
     networks:
       - public
-    labels:
-      - "traefik.http.routers.frontend.rule=PathPrefix(`/`)"
-      - "traefik.http.routers.frontend.entrypoints=web,websecure"
-      - "traefik.http.routers.frontend.priority=25"
-      - "traefik.http.services.frontend.loadbalancer.server.port=80"
-      # enable for HTTPS
-      #- "traefik.http.routers.frontend.rule=Host(`${DOMAIN}`)"
-      #- "traefik.http.routers.frontend.tls=true"
-      #- "traefik.http.routers.frontend.tls.certresolver=letsencrypt"
-      #- "traefik.http.routers.frontend.tls.domains[0].main=${DOMAIN}"
-    env_file:
-      - path: ./.env
-        required: true
     environment:
       - FIREBASE_APIKEY=${FIREBASE_APIKEY:-}
       - FIREBASE_AUTHDOMAIN=${FIREBASE_AUTHDOMAIN:-}
@@ -74,7 +65,9 @@ services:
 
   monkeytype-backend:
     container_name: monkeytype-backend
-    image: monkeytype/monkeytype-backend:latest
+    build:
+      context: ..
+      dockerfile: docker/backend/Dockerfile
     #uncomment if you want to expose the backend server (not recommended)
     #ports:
     #  - "${BACKEND_PORT:-5005}:5005"
@@ -114,20 +107,10 @@ services:
       timeout: 10s
       retries: 15
       start_period: 5s
-    labels:
-      - "traefik.http.middlewares.backend-prefix.stripprefix.prefixes=/api"
-      - "traefik.http.middlewares.backend-headers.headers.customrequestheaders.CF-Connecting-IP="
-      - "traefik.http.routers.backend.middlewares=backend-prefix,backend-headers"
-      - "traefik.http.routers.backend.rule=PathPrefix(`/api`)"
-      - "traefik.http.routers.backend.priority=100"
-      - "traefik.http.routers.backend.entrypoints=web"
-      - "traefik.http.services.backend.loadbalancer.server.port=5005"
-      - "traefik.enable=true"
-      - "traefik.docker.network=monkeytype-public"
 
   monkeytype-redis:
     container_name: monkeytype-redis
-    image: redis:6.2.6
+    image: redis:6.2.24
     #uncomment if you want to expose the redis server (not recommended)
     #ports:
     #  - "${REDIS_PORT:-6379}:6379"
@@ -147,7 +130,7 @@ services:
 
   monkeytype-mongodb:
     container_name: monkeytype-mongodb
-    image: mongo:5.0.13
+    image: ${MONGODB_IMAGE:-mongo:8.0.38}
     restart: on-failure
     volumes:
       - mongo-data:/data/db
@@ -159,7 +142,7 @@ services:
       #uncomment if you want to expose the mongodb server (not recommended)
       #- public
     healthcheck:
-      test: echo 'db.stats().ok' | mongo localhost:27017/test --quiet
+      test: ["CMD-SHELL", "if command -v mongosh >/dev/null; then mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'; else mongo --quiet --eval 'db.adminCommand({ping:1}).ok'; fi"]
       interval: 5s
       timeout: 10s
       retries: 15

@@ -8,7 +8,7 @@ export async function setup(): Promise<void> {
 
   //use testcontainer to start mongodb
   console.log("\x1b[36mMongoDB starting...\x1b[0m");
-  const mongoContainer = new GenericContainer("mongo:5.0.13")
+  const mongoContainer = new GenericContainer("mongo:8.0.38")
     .withExposedPorts(27017)
     .withWaitStrategy(Wait.forListeningPorts());
 
@@ -22,7 +22,7 @@ export async function setup(): Promise<void> {
 
   //use testcontainer to start redis
   console.log("\x1b[36mRedis starting...\x1b[0m");
-  const redisContainer = new GenericContainer("redis:6.2.6")
+  const redisContainer = new GenericContainer("redis:6.2.24")
     .withExposedPorts(6379)
     .withWaitStrategy(Wait.forLogMessage("Ready to accept connections"));
 
