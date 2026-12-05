@@ -284,7 +284,6 @@ function getCssOptions({
   isDevelopment: boolean;
 }): CSSOptions {
   return {
-    devSourcemap: true,
     postcss: {
       plugins: [autoprefixer({})],
     },
@@ -344,6 +343,7 @@ export default defineConfig(({ mode }): UserConfig => {
     plugins: getPlugins({ isDevelopment, useSentry: useSentry, env }),
     build: getBuildOptions({ enableSourceMaps: useSentry }),
     css: getCssOptions({ isDevelopment }),
+    dev: { sourcemap: { css: true } },
     server: {
       open: env["SERVER_OPEN"] !== "false",
       port: 3000,

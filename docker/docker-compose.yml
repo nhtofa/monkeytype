@@ -18,7 +18,7 @@ services:
     environment:
       DOMAIN: ${DOMAIN:-}
     volumes:
-      - ./traefik-routes.yml:/etc/traefik/routes.yml:ro
+      - ./traefik-routes.yml.tmpl:/etc/traefik/routes.yml:ro
       - ./letsencrypt:/letsencrypt
     command:
       - "--providers.file.filename=/etc/traefik/routes.yml"
@@ -142,7 +142,11 @@ services:
       #uncomment if you want to expose the mongodb server (not recommended)
       #- public
     healthcheck:
-      test: ["CMD-SHELL", "if command -v mongosh >/dev/null; then mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'; else mongo --quiet --eval 'db.adminCommand({ping:1}).ok'; fi"]
+      test:
+        [
+          "CMD-SHELL",
+          "if command -v mongosh >/dev/null; then mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'; else mongo --quiet --eval 'db.adminCommand({ping:1}).ok'; fi",
+        ]
       interval: 5s
       timeout: 10s
       retries: 15

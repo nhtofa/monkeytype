@@ -25,7 +25,9 @@ it.each([false, true])(
 
     for (const entry of cases) {
       transform.mockClear();
-      const parse = (value: unknown) =>
+      const parse = async (
+        value: unknown,
+      ): Promise<z.SafeParseReturnType<unknown, unknown>> =>
         asyncMode
           ? entry.schema.safeParseAsync(value)
           : entry.schema.safeParse(value);

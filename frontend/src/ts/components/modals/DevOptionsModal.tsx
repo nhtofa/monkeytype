@@ -3,8 +3,8 @@ import { createSignal, For, JSXElement } from "solid-js";
 import { z } from "zod";
 
 import Ape from "../../ape";
-import { navigate } from "../../controllers/route-controller";
 import { refetchInboxCollection } from "../../collections/inbox";
+import { navigate } from "../../controllers/route-controller";
 import { addXp } from "../../db";
 import { toggleCaretDebug } from "../../elements/caret";
 import { getInputElement } from "../../input/input-element";
