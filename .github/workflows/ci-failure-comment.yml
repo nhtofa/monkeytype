@@ -1,5 +1,6 @@
 name: Comment on PR for CI Failure
 permissions:
+  contents: read
   pull-requests: write
 
 on:
@@ -9,33 +10,23 @@ on:
 
 jobs:
   on-failure:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'failure'
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'failure' }}
     steps:
-      - name: Download workflow artifact
-        uses: actions/download-artifact@v8
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ github.event.workflow_run.id }}
-          name: pr_num
-          path: ./pr_num
-
-      - name: Read the pr_num file
-        id: pr_num_reader
-        uses: juliangruber/read-file-action@v1
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
-          path: ./pr_num/pr_num.txt
-
-      - name: Create comment
-        uses: peter-evans/create-or-update-comment@v4
-        with:
-          issue-number: ${{ steps.pr_num_reader.outputs.content }}
-          body: |
-            Continuous integration check(s) failed. Please review the [failing check\'s logs](${{ github.event.workflow_run.html_url }}) and make the necessary changes.
-
-      - name: Apply label changes
-        uses: PauMAVA/add-remove-label-action@v1.0.3
-        with:
-          issue_number: ${{ steps.pr_num_reader.outputs.content }}
-          add: "waiting for update"
-          remove: "waiting for review"
+          script: |
+            const { findPull, adjustLabels } = require("./.github/scripts/pr-workflow.cjs");
+            const pr = await findPull(github, context);
+            if (!pr) return;
+            const run = context.payload.workflow_run;
+            await github.rest.issues.createComment({
+              ...context.repo, issue_number: pr.number,
+              body: `Continuous integration failed. Please review the [workflow logs](${run.html_url}).`,
+            });
+            await adjustLabels(github, context, pr, ["waiting for update"], ["waiting for review"]);
