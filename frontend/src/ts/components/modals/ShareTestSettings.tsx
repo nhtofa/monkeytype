@@ -3,8 +3,7 @@ import type { CustomTextSettings } from "@monkeytype/schemas/results";
 import type { Mode, Mode2 } from "@monkeytype/schemas/shared";
 
 import { createForm } from "@tanstack/solid-form";
-import { compressToURI } from "lz-ts";
-import { JSXElement, Show } from "solid-js";
+import { createMemo, JSXElement, Show } from "solid-js";
 
 import { getConfig } from "../../config/store";
 import { showSuccessNotification } from "../../states/notifications";
@@ -12,6 +11,10 @@ import { getCurrentQuote } from "../../states/test";
 import * as CustomText from "../../test/custom-text";
 import { cn } from "../../utils/cn";
 import { getMode2 } from "../../utils/misc";
+import {
+  encodeSharedTestSettings,
+  maxSharedTextEntries,
+} from "../../utils/shared-test-settings";
 import { capitalizeFirstLetter } from "../../utils/strings";
 import { AnimatedModal } from "../common/AnimatedModal";
 import { Button } from "../common/Button";
@@ -45,7 +48,7 @@ export function ShareTestSettings(): JSXElement {
 
   const formValues = form.useStore((s) => s.values);
 
-  const url = () => {
+  const url = createMemo((): string | null => {
     const baseUrl = `${location.origin}?testSettings=`;
     const settings: SharedTestSettings = new Array(8).fill(
       null,
@@ -72,9 +75,11 @@ export function ShareTestSettings(): JSXElement {
       }
     }
 
-    const compressed = compressToURI(JSON.stringify(settings));
-    return baseUrl + compressed;
-  };
+    if (settings[2] && settings[2].text.length > maxSharedTextEntries)
+      return null;
+    const compressed = encodeSharedTestSettings(JSON.stringify(settings));
+    return compressed === null ? null : baseUrl + compressed;
+  });
 
   const mode2subtext = () => {
     let out = "";
@@ -241,19 +246,22 @@ export function ShareTestSettings(): JSXElement {
       </form.Field>
       <textarea
         placeholder="url"
-        value={url()}
+        value={url() ?? ""}
         readOnly
         onClick={(e) => e.currentTarget.select()}
       ></textarea>
       <Button
         variant="button"
         text="copy to clipboard"
+        disabled={url() === null}
         fa={{
           icon: "fa-copy",
         }}
         onClick={() => {
+          const link = url();
+          if (link === null) return;
           void navigator.clipboard
-            .writeText(url())
+            .writeText(link)
             .then(() => {
               showSuccessNotification("URL copied to clipboard");
             })
@@ -262,7 +270,13 @@ export function ShareTestSettings(): JSXElement {
             });
         }}
       />
-      <Show when={url().length > 2000}>
+      <Show when={url() === null}>
+        <div class="text-xs text-error">
+          These settings are too large to share by link. Shorten the custom text
+          or deselect it.
+        </div>
+      </Show>
+      <Show when={(url()?.length ?? 0) > 2000}>
         <div class="flex place-items-center gap-2 text-xs text-error">
           <Fa icon="fa-exclamation-triangle" />
           <span>The URL is over 2000 characters long - it might not work</span>

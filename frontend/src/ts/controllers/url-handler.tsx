@@ -18,7 +18,6 @@ import {
 } from "@monkeytype/schemas/shared";
 import { parseWithSchema as parseJsonWithSchema } from "@monkeytype/util/json";
 import { tryCatchSync } from "@monkeytype/util/trycatch";
-import { decompressFromURI } from "lz-ts";
 import { z } from "zod";
 
 import Ape from "../ape";
@@ -36,6 +35,10 @@ import { setSelectedQuoteId } from "../states/test";
 import * as CustomText from "../test/custom-text";
 import { restart as restartTest } from "../test/test-logic";
 import * as Misc from "../utils/misc";
+import {
+  decodeSharedTestSettings,
+  maxSharedTextEntries,
+} from "../utils/shared-test-settings";
 import * as ChallengeController from "./challenge-controller";
 
 export async function linkDiscord(hashOverride: string): Promise<void> {
@@ -152,6 +155,7 @@ const TestSettingsSchema = z.tuple([
   })
     //legacy values
     .extend({
+      text: CustomTextSettingsSchema.shape.text.max(maxSharedTextEntries),
       isTimeRandom: z.boolean().optional(),
       isWordRandom: z.boolean().optional(),
       word: z.number().int().optional(),
@@ -174,7 +178,7 @@ export function loadTestSettingsFromUrl(getOverride?: string): void {
   // otherwise eiko will be sad
 
   const { data: de, error } = tryCatchSync(() =>
-    parseJsonWithSchema(decompressFromURI(getValue) ?? "", TestSettingsSchema),
+    parseJsonWithSchema(decodeSharedTestSettings(getValue), TestSettingsSchema),
   );
   if (error) {
     console.error("Failed to parse test settings:", error);

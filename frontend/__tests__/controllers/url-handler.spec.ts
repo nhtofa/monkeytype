@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { Difficulty, Mode, Mode2 } from "@monkeytype/schemas/shared";
 import { compressToURI } from "lz-ts";
+import {
+  encodeSharedTestSettings,
+  decodeSharedTestSettings,
+  maxSharedTextEntries,
+} from "../../src/ts/utils/shared-test-settings";
 import * as UpdateConfig from "../../src/ts/config/setters";
 import * as Notifications from "../../src/ts/states/notifications";
 import * as TestLogic from "../../src/ts/test/test-logic";
@@ -39,6 +44,49 @@ describe("url-handler", () => {
       ].forEach((it) => it.mockClear());
 
       findGetParameterMock.mockImplementation((override) => override);
+    });
+
+    it("round-trips ordinary shared settings and rejects oversized links", () => {
+      const json = JSON.stringify([
+        "time",
+        "60",
+        null,
+        false,
+        true,
+        null,
+        null,
+        null,
+      ]);
+      const link = encodeSharedTestSettings(json);
+      expect(link).not.toBeNull();
+      expect(decodeSharedTestSettings(link ?? "")).toBe(json);
+      expect(encodeSharedTestSettings(" ".repeat(128 * 1024 + 1))).toBeNull();
+
+      findGetParameterMock.mockReturnValue("x".repeat(8193));
+      loadTestSettingsFromUrl("");
+      expect(setConfigMock).not.toHaveBeenCalled();
+      expect(restartTestMock).not.toHaveBeenCalled();
+      expect(notifyMock).toHaveBeenCalledWith(
+        expect.stringContaining("too long"),
+      );
+    });
+
+    it("rejects shared word lists beyond the import limit", () => {
+      findGetParameterMock.mockReturnValue(
+        urlData({
+          customText: {
+            text: Array<string>(maxSharedTextEntries + 1).fill("ok"),
+            mode: "repeat",
+            pipeDelimiter: false,
+            limit: { mode: "word", value: 1 },
+          },
+        }),
+      );
+      loadTestSettingsFromUrl("");
+      expect(restartTestMock).not.toHaveBeenCalled();
+      expect(notifyMock).toHaveBeenCalledWith(
+        expect.stringContaining("2.text"),
+      );
     });
 
     it("handles null", () => {
